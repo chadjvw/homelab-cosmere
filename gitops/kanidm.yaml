@@ -16,3 +16,4 @@ spec:
     - name: gateway
     - name: democratic-csi-nvmeof
     - name: external-secrets
+    - name: volsync
