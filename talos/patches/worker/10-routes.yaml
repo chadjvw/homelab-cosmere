@@ -4,6 +4,8 @@ machine:
       - deviceSelector:
           physical: true
         dhcp: true
+        # Jumbo frames on VLAN 30 (vmbr0, X520, switch, OPNsense vms1 all 9000); control plane stays 1500.
+        mtu: 9000
         routes:
           - network: 10.0.10.0/24
             gateway: 10.0.30.1
