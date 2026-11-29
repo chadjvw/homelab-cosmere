@@ -3,5 +3,18 @@ kind: Kustomization
 resources:
   - pvc.yaml
   - helmrelease.yaml
-  - externalsecret.yaml
-  - securitypolicy.yaml
+components:
+  - ../../components/kanidm-oidc
+configMapGenerator:
+  - name: oidc-params
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        config.kubernetes.io/local-config: "true"
+    literals:
+      - name=uptimekuma-oidc
+      - namespace=monitoring
+      - route=uptimekuma
+      - clientID=uptimekuma-gateway
+      - host=kuma.int.vanwyhe.xyz
+      - secretKey=UPTIMEKUMA_OIDC_CLIENT_SECRET

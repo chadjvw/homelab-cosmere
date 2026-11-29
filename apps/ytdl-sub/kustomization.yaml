@@ -3,7 +3,20 @@ kind: Kustomization
 resources:
   - helmrelease.yaml
   - pvc.yaml
-  - externalsecret.yaml
-  - securitypolicy.yaml
   - volsync-ytdl-sub-config-restic-externalsecret.yaml
   - volsync-ytdl-sub-config-replicationsource.yaml
+components:
+  - ../../components/kanidm-oidc
+configMapGenerator:
+  - name: oidc-params
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        config.kubernetes.io/local-config: "true"
+    literals:
+      - name=ytdl-sub-oidc
+      - namespace=default
+      - route=ytdl-sub
+      - clientID=ytdl-sub-gateway
+      - host=ytdl-sub.int.vanwyhe.xyz
+      - secretKey=YTDL_SUB_OIDC_CLIENT_SECRET
