@@ -20,7 +20,13 @@ spec:
       port: 443
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchExpressions:
+              # allowlist: `default` is not declared in the repo, so use the built-in name label
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [default, monitoring]
       tls:
         certificateRefs:
           - kind: Secret
