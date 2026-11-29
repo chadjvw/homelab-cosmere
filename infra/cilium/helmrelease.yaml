@@ -47,7 +47,8 @@ spec:
     localRedirectPolicies:
       enabled: true
     loadBalancer:
-      acceleration: best-effort
+      # XDP off: igc (scadrial) rejects jumbo MTU with an XDP program attached
+      acceleration: disabled
       algorithm: maglev
       mode: dsr
     operator:
