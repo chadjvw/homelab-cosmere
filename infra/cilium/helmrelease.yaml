@@ -39,9 +39,12 @@ spec:
     bpfClockProbe: true
     bgpControlPlane:
       enabled: true
+      secretsNamespace:
+        create: true
+        name: cilium-bgp-secrets
     enableIPv4BIGTCP: true
     k8sNetworkPolicy:
-      enabled: false
+      enabled: true
     hubble:
       enabled: false
     localRedirectPolicies:
