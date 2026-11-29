@@ -4,6 +4,8 @@ machine:
       - deviceSelector:
           physical: true
         dhcp: true
+        # Jumbo frames on LAN (switch + OPNsense ix0 at 9000); TCP clients at 1500 negotiate MSS down.
+        mtu: 9000
         routes:
           - network: 10.0.30.0/24
             gateway: 10.0.10.1

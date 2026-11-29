@@ -76,5 +76,11 @@
       automergeType: "branch",
       ignoreTests: true,
     },
+    {
+      description: "Intel operator and GPU plugin must move together; upgrades can change the plugin DaemonSet mounts, which the operator won't update (0.37.2 needed the DS deleted). Never automerge.",
+      matchPackageNames: ["/^intel-device-plugins-/", "intel/intel-gpu-plugin"],
+      groupName: "intel-device-plugins",
+      automerge: false,
+    },
   ],
 }
