@@ -19,6 +19,11 @@ kind: CiliumBGPPeerConfig
 metadata:
   name: cilium-peer-v2
 spec:
+  # minimums per Cilium docs; match keepalive/hold on the OPNsense neighbors
+  timers:
+    holdTimeSeconds: 9
+    keepAliveTimeSeconds: 3
+    connectRetryTimeSeconds: 5
   gracefulRestart:
     enabled: true
     restartTimeSeconds: 15

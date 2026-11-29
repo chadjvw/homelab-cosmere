@@ -29,6 +29,18 @@ spec:
     type: Kubernetes
     kubernetes:
       envoyDeployment:
+        replicas: 2
+        pod:
+          # one pod per node per gateway, so a node loss leaves the other BGP announcer up
+          topologySpreadConstraints:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: DoNotSchedule
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: envoy
+              matchLabelKeys:
+                - gateway.envoyproxy.io/owning-gateway-name
         container:
           resources:
             requests:
@@ -36,6 +48,8 @@ spec:
               memory: 640Mi
             limits:
               memory: 1Gi
+      envoyPDB:
+        minAvailable: 1
       envoyService:
         externalTrafficPolicy: Local
 ---
