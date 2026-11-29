@@ -1,0 +1,40 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - externalsecret.yaml
+  - securitypolicy.yaml
+# Values come from a ConfigMap named oidc-params declared by the consuming app (see README.md).
+# Targets select by the placeholder name, so the `name` replacement must stay last.
+replacements:
+  - source: {kind: ConfigMap, name: oidc-params, fieldPath: data.namespace}
+    targets:
+      - select: {kind: ExternalSecret, name: kanidm-oidc}
+        fieldPaths: [metadata.namespace]
+      - select: {kind: SecurityPolicy, name: kanidm-oidc}
+        fieldPaths: [metadata.namespace]
+  - source: {kind: ConfigMap, name: oidc-params, fieldPath: data.route}
+    targets:
+      - select: {kind: SecurityPolicy, name: kanidm-oidc}
+        fieldPaths: [spec.targetRefs.0.name]
+  - source: {kind: ConfigMap, name: oidc-params, fieldPath: data.clientID}
+    targets:
+      - select: {kind: SecurityPolicy, name: kanidm-oidc}
+        fieldPaths: [spec.oidc.clientID]
+      - select: {kind: SecurityPolicy, name: kanidm-oidc}
+        fieldPaths: [spec.oidc.provider.issuer]
+        options: {delimiter: "/", index: 5}
+  - source: {kind: ConfigMap, name: oidc-params, fieldPath: data.host}
+    targets:
+      - select: {kind: SecurityPolicy, name: kanidm-oidc}
+        fieldPaths: [spec.oidc.redirectURL]
+        options: {delimiter: "/", index: 2}
+  - source: {kind: ConfigMap, name: oidc-params, fieldPath: data.secretKey}
+    targets:
+      - select: {kind: ExternalSecret, name: kanidm-oidc}
+        fieldPaths: [spec.data.0.remoteRef.key]
+  - source: {kind: ConfigMap, name: oidc-params, fieldPath: data.name}
+    targets:
+      - select: {kind: ExternalSecret, name: kanidm-oidc}
+        fieldPaths: [metadata.name, spec.target.name]
+      - select: {kind: SecurityPolicy, name: kanidm-oidc}
+        fieldPaths: [metadata.name, spec.oidc.clientSecret.name]
