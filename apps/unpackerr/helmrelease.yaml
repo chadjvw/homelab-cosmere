@@ -30,6 +30,8 @@ spec:
               UN_SONARR_0_PATHS_0: /downloads
               UN_RADARR_0_URL: http://radarr.default.svc.cluster.local:7878
               UN_RADARR_0_PATHS_0: /downloads
+              # empty disables the built-in web UI/API server
+              UN_WEBSERVER_LISTEN_ADDR: ""
             envFrom:
               - secretRef:
                   name: unpackerr
