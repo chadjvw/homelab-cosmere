@@ -1,0 +1,23 @@
+# Keep the DMZ off the internal gateway. The firewall lets the edge reach
+# 10.0.40.33:443 for CrowdSec LAPI only; HTTPRoute crowdsec-lapi re-allows it
+# with a route-level policy (infra/crowdsec/securitypolicy.yaml), which
+# replaces this one for that route. Route-level policies elsewhere must set
+# mergeType: StrategicMerge (see components/kanidm-oidc) or they bypass this.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: internal-deny-dmz
+  namespace: kube-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: internal
+  authorization:
+    defaultAction: Allow
+    rules:
+      - name: deny-dmz
+        action: Deny
+        principal:
+          clientCIDRs:
+            - 10.0.50.0/24
