@@ -1,0 +1,14 @@
+# Overrides internal-deny-dmz (infra/gateway/securitypolicy.yaml) for this route
+# only, so the edge cluster's CrowdSec bouncer can reach LAPI.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: crowdsec-lapi
+  namespace: kube-system
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: crowdsec-lapi
+  authorization:
+    defaultAction: Allow
