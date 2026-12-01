@@ -80,17 +80,37 @@ spec:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: internal
+  # No clientIPDetection: EG then sets use_remote_address, so the client IP is
+  # always the socket peer. (numTrustedHops: 0 is NOT equivalent: EG still
+  # installs the XFF extension, which takes the rightmost *client-supplied* XFF
+  # entry, letting e.g. the edge spoof past the clientCIDRs deny in
+  # infra/gateway/securitypolicy.yaml.)
+  tls:
+    minVersion: "1.2"
+    alpnProtocols:
+      - h2
+      - http/1.1
+  http3: {}
+---
+# Separate policy because clientIPDetection differs per gateway and EG does not
+# merge two ClientTrafficPolicies on one Gateway (the older one wins).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: client-external
+  namespace: kube-system
+spec:
+  targetRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: external
   clientIPDetection:
     xForwardedFor:
-      # No proxy sits in front of Envoy (OPNsense NATs, doesn't proxy), so
-      # numTrustedHops must be 0: Envoy trusts only the socket peer address
-      # as the client IP and rewrites XFF from it. Any value >0 lets an
-      # external client set X-Forwarded-For itself and be trusted, spoofing
-      # a LAN/whitelisted IP to bypass CrowdSec detection entirely.
-      numTrustedHops: 0
+      # Only the edge Caddy (DMZ) is trusted to set X-Forwarded-For. For any other
+      # peer (e.g. direct WAN NAT before cutover) the XFF header is ignored and the
+      # socket peer is the client IP; Envoy appends the peer to XFF either way.
+      trustedCIDRs:
+        - 10.0.50.10/32
   tls:
     minVersion: "1.3"
     alpnProtocols:

@@ -29,6 +29,10 @@ spec:
       targetPath: config.waf.apiKey
   values:
     config:
+      # The bouncer takes the rightmost XFF entry not in this list. Envoy always
+      # appends the socket peer, so only the edge Caddy can get its XFF trusted.
+      trustedProxies:
+        - 10.0.50.10/32
       bouncer:
         lapiURL: http://crowdsec-service.security.svc.cluster.local:8080
       waf:
