@@ -1,0 +1,35 @@
+# NOT ACTIVE. Post-cutover lockdown of the external gateway (10.0.40.44).
+# Enable only after WAN 80/443 NAT points at the edge (10.0.50.10), by adding to
+# kustomization.yaml in this directory:
+#   patches:
+#     - path: lockdown-patch.yaml
+# It patches the crowdsec-bouncer SecurityPolicy, not a new one: EG doesn't merge
+# two policies on one Gateway, so a second one would drop the bouncer or be ignored.
+#
+# clientCIDRs/CEL source.address see the XFF-derived client IP, which for edge
+# traffic is the real visitor, not 10.0.50.10. The edge is therefore matched on
+# the rightmost X-Forwarded-For entry, which Envoy always appends from the socket
+# peer, so clients cannot spoof it.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: crowdsec-bouncer
+  namespace: kube-system
+spec:
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: edge
+        action: Allow
+        cel: |-
+          request.headers['x-forwarded-for'].matches(r'(^|,) *10\.0\.50\.10$')
+      # Direct (non-edge) clients that must keep working. Check OPNsense Unbound
+      # overrides before enabling: any VLAN that resolves *.vanwyhe.xyz to
+      # 10.0.40.44 needs to be listed here.
+      - name: internal
+        action: Allow
+        principal:
+          clientCIDRs:
+            - 10.0.10.0/24 # LAN, nodes, OPNsense
+            - 10.0.30.0/24 # Proxmox / VMs / worker nodes
+            - 10.244.0.0/16 # pods (e.g. Envoy OIDC calls to auth.vanwyhe.xyz)
