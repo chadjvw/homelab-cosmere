@@ -8,6 +8,9 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: placeholder
+  # Merge into the gateway's policy instead of replacing it, so gateway-level
+  # authorization (e.g. internal-deny-dmz) still applies to this route.
+  mergeType: StrategicMerge
   oidc:
     provider:
       issuer: https://auth.vanwyhe.xyz/oauth2/openid/placeholder

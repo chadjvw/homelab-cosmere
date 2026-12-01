@@ -4,3 +4,4 @@ resources:
   - certificates.yaml
   - gateways.yaml
   - httproute.yaml
+  - securitypolicy.yaml
