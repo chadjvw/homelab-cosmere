@@ -5,8 +5,9 @@ set -euo pipefail
 yamlfmt -lint .
 
 flate test all --path gitops/
+flate test all --path edge/gitops/ --source-root flux-system/default=edge
 
-find apps/ infra/ observability/ gitops/ repos/ flux/ bootstrap/ -name '*.yaml' \
+find apps/ infra/ observability/ gitops/ repos/ flux/ bootstrap/ edge/ -name '*.yaml' \
   | xargs kubeconform \
     -schema-location default \
     -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \

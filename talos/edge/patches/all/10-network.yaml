@@ -1,0 +1,17 @@
+# DMZ VLAN 50, static so OPNsense NAT/firewall rules can target it.
+machine:
+  network:
+    interfaces:
+      - deviceSelector:
+          physical: true
+        dhcp: false
+        addresses:
+          - 10.0.50.10/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 10.0.50.1
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+  - address: 10.0.50.1
