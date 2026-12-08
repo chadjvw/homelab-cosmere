@@ -14,6 +14,7 @@ on:
       - 'repos/**'
       - 'flux/**'
       - 'bootstrap/**'
+      - 'edge/**'
       - 'components/**'
       - 'mise.toml'
       - '.mise/**'

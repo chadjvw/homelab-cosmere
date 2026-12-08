@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: caddy
+  labels:
+    # hostNetwork + hostPath are rejected by Talos' default baseline PodSecurity.
+    pod-security.kubernetes.io/enforce: privileged
