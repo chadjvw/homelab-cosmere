@@ -89,8 +89,10 @@ spec:
               handle @public {
                 route {
                   crowdsec
-                  # Main cluster external envoy gateway; Host passes through unchanged.
+                  # Main cluster external envoy gateway.
                   reverse_proxy https://10.0.40.44 {
+                    # Caddy sets Host to the upstream address for https upstreams; Envoy routes on Host.
+                    header_up Host {host}
                     transport http {
                       tls_server_name {host}
                     }
