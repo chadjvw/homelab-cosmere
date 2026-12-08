@@ -1,0 +1,5 @@
+# chrony on OPNsense (EDGE NTP is also redirected there)
+machine:
+  time:
+    servers:
+      - 10.0.50.1

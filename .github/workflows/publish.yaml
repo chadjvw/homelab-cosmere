@@ -11,6 +11,8 @@ permissions:
   id-token: write
 env:
   OCI_REPO: "oci://ghcr.io/chadjvw/homelab/cosmere"
+  # Edge cluster gets only ./edge, never the main repo contents.
+  EDGE_OCI_REPO: "oci://ghcr.io/chadjvw/homelab/edge"
 jobs:
   push-artifact:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
@@ -41,3 +43,13 @@ jobs:
           echo "ARTIFACT_DIGEST=${OCI_REPO#oci://}@${digest}" >> "$GITHUB_ENV"
       - name: Sign artifact
         run: cosign sign --yes "$ARTIFACT_DIGEST"
+      - name: Push edge artifact
+        run: |
+          digest="$(flux push artifact $EDGE_OCI_REPO:main \
+            --path="./edge" \
+            --source="$(git config --get remote.origin.url)" \
+            --revision="$(git branch --show-current)@sha1:$(git rev-parse HEAD)" \
+            --output json | jq -r '.digest')"
+          echo "EDGE_ARTIFACT_DIGEST=${EDGE_OCI_REPO#oci://}@${digest}" >> "$GITHUB_ENV"
+      - name: Sign edge artifact
+        run: cosign sign --yes "$EDGE_ARTIFACT_DIGEST"
