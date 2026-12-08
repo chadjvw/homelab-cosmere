@@ -32,7 +32,7 @@ spec:
             # renovate: datasource=docker depName=docker.io/serfriz/caddy-cloudflare-crowdsec
             image:
               repository: docker.io/serfriz/caddy-cloudflare-crowdsec
-              tag: 2.11.9@sha256:c34a3b718c5d599924656d03d6330365da60694df3f509482b4a91a50257455c
+              tag: 2.11.9@sha256:2021dc633f83673a5f843294a97c8b072c0f82074a64066ddd89f01d28cf0b3e
             envFrom:
               - secretRef:
                   name: caddy-secrets
