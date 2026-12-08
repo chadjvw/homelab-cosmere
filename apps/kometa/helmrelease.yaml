@@ -30,7 +30,7 @@ spec:
             image:
               # Jellyfin support only exists on the develop branch (not in v2.5.5)
               repository: docker.io/kometateam/kometa
-              tag: develop@sha256:3a6cd100b2b381ac7c803b8afba2957b40aad4e05aac90893f3fe276fd0c11b0
+              tag: develop@sha256:a580be1201d4ebf96f529d2d3be1fe7cb9975e8b9ca32392e25f1c5d46f8de54
             args:
               - --run
               - --read-only-config
