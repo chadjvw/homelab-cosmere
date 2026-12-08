@@ -74,8 +74,12 @@ spec:
             *.vanwyhe.xyz, *.vw4.lol {
               tls {
                 dns cloudflare {$CF_API_TOKEN}
-                # OPNsense overrides these zones locally; check TXT propagation on public DNS.
-                resolvers 1.1.1.1 1.0.0.1
+                # SOA lookup via the router (gives the real Cloudflare SOA). A floating rule blocks
+                # outbound :53 from everything but k8s pods, so the authoritative NS can't be polled;
+                # skip the propagation check and just wait before LE validates.
+                resolvers 10.0.50.1
+                propagation_timeout -1
+                propagation_delay 30s
               }
 
               # Space-separated FQDNs from Doppler (kept out of this public repo). Must match the
