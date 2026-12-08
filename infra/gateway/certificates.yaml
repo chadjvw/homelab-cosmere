@@ -13,6 +13,10 @@ spec:
     - vanwyhe.xyz
     - "*.vanwyhe.xyz"
     - "*.int.vanwyhe.xyz"
+    # vw4.lol HTTPRoutes (public via the edge, internal .i/.int) share this cert; name kept to avoid churn.
+    - "*.vw4.lol"
+    - "*.i.vw4.lol"
+    - "*.int.vw4.lol"
 ---
 # allows the kube-system gateways to use the cert secret in default
 apiVersion: gateway.networking.k8s.io/v1beta1
