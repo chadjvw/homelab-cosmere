@@ -1,0 +1,9 @@
+machine:
+  certSANs:
+    - 10.0.50.10
+    - 127.0.0.1 # Kubeprism
+---
+# Generated with the control-plane NoSchedule taint, ignoring allowSchedulingOnControlPlanes.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+$patch: delete
