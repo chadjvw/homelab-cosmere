@@ -27,7 +27,8 @@ spec:
               TZ: America/Denver
             image:
               repository: ghcr.io/linuxserver/prowlarr
-              tag: "3.1.0"
+              # shortcut: pinned back from 3.1.0, whose MAM parser breaks on fl_vip (Prowlarr#2924); bump once a release has commit 325346804
+              tag: "2.7.0"
     persistence:
       config:
         existingClaim: prowlarr-config-nvmeof
