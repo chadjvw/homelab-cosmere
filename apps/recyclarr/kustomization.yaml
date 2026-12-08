@@ -4,3 +4,6 @@ resources:
   - helmrelease.yaml
   - configmap.yaml
   - externalsecret.yaml
+  - pvc.yaml
+  - volsync-recyclarr-state-restic-externalsecret.yaml
+  - volsync-recyclarr-state-replicationsource.yaml
