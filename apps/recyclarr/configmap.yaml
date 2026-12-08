@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
+  name: recyclarr-config
+  namespace: default
+data:
   # read once at startup; reloader restarts the pod on change
   settings.yml: |
     server:
       schedule:
         cron: "0 6 * * 1"
-  name: recyclarr-config
-  namespace: default
-data:
   recyclarr.yml: |
     radarr:
       movies:
