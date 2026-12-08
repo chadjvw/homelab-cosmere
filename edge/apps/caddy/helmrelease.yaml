@@ -74,9 +74,9 @@ spec:
             *.vanwyhe.xyz, *.vw4.lol {
               tls {
                 dns cloudflare {$CF_API_TOKEN}
-                # SOA lookup via the router (gives the real Cloudflare SOA). A floating rule blocks
-                # outbound :53 from everything but k8s pods, so the authoritative NS can't be polled;
-                # skip the propagation check and just wait before LE validates.
+                # Outbound :53 is blocked everywhere; the router's Unbound is the only resolver.
+                # It returns the real Cloudflare SOA, which is all zone lookup needs. The
+                # authoritative NS can't be polled, so skip the propagation check and wait instead.
                 resolvers 10.0.50.1
                 propagation_timeout -1
                 propagation_delay 30s
