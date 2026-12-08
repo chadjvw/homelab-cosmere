@@ -52,7 +52,7 @@ spec:
                     key: PLEX_CLAIM
             image:
               repository: ghcr.io/linuxserver/plex
-              tag: "1.43.5"
+              tag: "1.43.6"
             probes:
               startup:
                 enabled: true
