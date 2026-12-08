@@ -19,21 +19,29 @@ spec:
   values:
     controllers:
       main:
-        type: cronjob
+        # one server per state dir, so never two pods at once
+        strategy: Recreate
         annotations:
           reloader.stakater.com/auto: "true"
-        cronjob:
-          schedule: "0 6 * * 1"
-          concurrencyPolicy: Forbid
+        pod:
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
         containers:
           main:
             image:
               repository: ghcr.io/recyclarr/recyclarr
               tag: "9.0.0"
-            args:
-              - sync
             env:
               TZ: America/Denver
+              # config is a read-only ConfigMap, so data and state live elsewhere
+              RECYCLARR_DATA_DIR: /data
+              RECYCLARR_STATE_DIR: /state
+              RECYCLARR_API_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: recyclarr
+                    key: RECYCLARR_API_KEY
               RADARR_API_KEY:
                 valueFrom:
                   secretKeyRef:
@@ -44,15 +52,60 @@ spec:
                   secretKeyRef:
                     name: recyclarr
                     key: SONARR_API_KEY
+            probes:
+              # no port opens until the first guide download finishes
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: 7983
+                  periodSeconds: 5
+                  failureThreshold: 60
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /livez
+                    port: 7983
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /readyz
+                    port: 7983
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              runAsNonRoot: true
+              runAsUser: 1000
+              runAsGroup: 1000
+              seccompProfile:
+                type: RuntimeDefault
     persistence:
-      data:
-        type: emptyDir
-        globalMounts:
-          - path: /config
-      config-file:
+      config:
         type: configMap
         name: recyclarr-config
         globalMounts:
-          - path: /config/recyclarr.yml
-            subPath: recyclarr.yml
+          - path: /config
             readOnly: true
+      # maps which Sonarr/Radarr resources recyclarr manages; must survive restarts
+      state:
+        existingClaim: recyclarr-state-nvmeof
+        globalMounts:
+          - path: /state
+      # guide clones and caches; re-downloaded on start
+      data:
+        type: emptyDir
+        globalMounts:
+          - path: /data
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
