@@ -1,8 +1,5 @@
-# NOT ACTIVE. Post-cutover lockdown of the external gateway (10.0.40.44).
-# Enable only after WAN 80/443 NAT points at the edge (10.0.50.10), by adding to
-# kustomization.yaml in this directory:
-#   patches:
-#     - path: lockdown-patch.yaml
+# Post-cutover lockdown of the external gateway (10.0.40.44): WAN 80/443 NAT points at
+# the edge (10.0.50.10), so only the edge and internal networks may reach it directly.
 # It patches the crowdsec-bouncer SecurityPolicy, not a new one: EG doesn't merge
 # two policies on one Gateway, so a second one would drop the bouncer or be ignored.
 #
@@ -23,9 +20,8 @@ spec:
         action: Allow
         cel: |-
           request.headers['x-forwarded-for'].matches(r'(^|,) *10\.0\.50\.10$')
-      # Direct (non-edge) clients that must keep working. Check OPNsense Unbound
-      # overrides before enabling: any VLAN that resolves *.vanwyhe.xyz to
-      # 10.0.40.44 needs to be listed here.
+      # Direct (non-edge) clients that must keep working: every internal VLAN that
+      # can reach 10.0.40.44 (e.g. the home.vanwyhe.xyz Unbound override).
       - name: internal
         action: Allow
         principal:
