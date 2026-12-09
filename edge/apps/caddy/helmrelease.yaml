@@ -57,9 +57,6 @@ spec:
         data:
           Caddyfile: |
             {
-              # Let's Encrypt STAGING. To go to production delete this acme_ca line (Caddy
-              # defaults to LE prod); staging certs live under a separate dir in /data.
-              acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
               crowdsec {
                 api_url https://crowdsec.int.vanwyhe.xyz
                 api_key {$CROWDSEC_API_KEY}
