@@ -73,7 +73,8 @@
       matchPackageNames: ["!ghcr.io/siderolabs/kubelet", "!siderolabs/talos"],
       schedule: ["at any time"],
       automerge: true,
-      automergeType: "branch",
+      // PR (not branch) so each auto-merged bump leaves a closed PR for tracking
+      automergeType: "pr",
       ignoreTests: true,
     },
     {
