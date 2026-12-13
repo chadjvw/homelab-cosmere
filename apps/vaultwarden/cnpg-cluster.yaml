@@ -9,7 +9,7 @@ spec:
   # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
   imageName: ghcr.io/cloudnative-pg/postgresql:17
   storage:
-    size: 2Gi
+    size: 4Gi
     storageClass: org.democratic-csi.nvmeof
   backup:
     retentionPolicy: "30d"
