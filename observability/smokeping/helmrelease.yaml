@@ -30,9 +30,9 @@ spec:
               tag: "2.9.0"
     persistence:
       config:
-        existingClaim: smokeping-config
+        existingClaim: smokeping-config-nvmeof
       data:
-        existingClaim: smokeping-data
+        existingClaim: smokeping-data-nvmeof
     service:
       main:
         controller: main
