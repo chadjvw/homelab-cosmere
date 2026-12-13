@@ -12,6 +12,9 @@ machine:
         - 10.0.0.0/16
     extraConfig:
       serializeImagePulls: false
+      # GC must start well before the 15% imagefs eviction threshold, or pods get evicted first.
+      imageGCHighThresholdPercent: 70
+      imageGCLowThresholdPercent: 60
 ---
 apiVersion: v1alpha1
 kind: KubeletConfig
