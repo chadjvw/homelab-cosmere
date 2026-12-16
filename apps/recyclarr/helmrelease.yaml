@@ -31,7 +31,7 @@ spec:
           main:
             image:
               repository: ghcr.io/recyclarr/recyclarr
-              tag: "9.0.0"
+              tag: "9.1.0"
             env:
               TZ: America/Denver
               # config is a read-only ConfigMap, so data and state live elsewhere
