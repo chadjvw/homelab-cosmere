@@ -46,7 +46,7 @@ spec:
               RAILS_LOG_TO_STDOUT: "true"
               SELF_HOSTED: "true"
               STORE_GEODATA: "true"
-              PHOTON_API_HOST: dawarich-photon
+              PHOTON_API_HOST: dawarich-photon:2322
               PHOTON_API_USE_HTTPS: "false"
               PUID: "1000"
               PGID: "1000"
@@ -154,7 +154,7 @@ spec:
               RAILS_LOG_TO_STDOUT: "true"
               SELF_HOSTED: "true"
               STORE_GEODATA: "true"
-              PHOTON_API_HOST: dawarich-photon
+              PHOTON_API_HOST: dawarich-photon:2322
               PHOTON_API_USE_HTTPS: "false"
               BACKGROUND_PROCESSING_CONCURRENCY: "3"
               PUID: "1000"
