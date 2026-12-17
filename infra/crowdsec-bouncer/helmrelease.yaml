@@ -28,6 +28,13 @@ spec:
       valuesKey: apiKey
       targetPath: config.waf.apiKey
   values:
+    replicaCount: 2
+    resources:
+      requests:
+        cpu: 100m
+      limits:
+        # Every external request waits on this check; the chart's 100m default throttles page-load bursts.
+        cpu: null
     config:
       # The bouncer takes the rightmost XFF entry not in this list. Envoy always
       # appends the socket peer, so only the edge Caddy can get its XFF trusted.
