@@ -70,6 +70,32 @@ spec:
     - type: Brotli
     - type: Gzip
 ---
+# These apps close idle keep-alive connections that Envoy may be reusing, which surfaced as 503s.
+# Only the GET/HEAD rule is targeted, so a write is never sent twice.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: retry-reads
+  namespace: default
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: mealie
+      sectionName: read
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: kanidm
+      sectionName: read
+  # Keep the gateway policy's compression.
+  mergeType: StrategicMerge
+  retry:
+    numRetries: 2
+    retryOn:
+      triggers:
+        - connect-failure
+        - reset
+---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:

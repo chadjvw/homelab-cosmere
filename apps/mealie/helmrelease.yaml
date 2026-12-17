@@ -75,3 +75,19 @@ spec:
             name: external
             namespace: kube-system
             sectionName: https
+        rules:
+          # Retried by the retry-reads BackendTrafficPolicy (infra/envoy-gateway).
+          - name: read
+            matches:
+              - method: GET
+                path: &path
+                  type: PathPrefix
+                  value: /
+              - method: HEAD
+                path: *path
+            backendRefs:
+              - identifier: main
+          - matches:
+              - path: *path
+            backendRefs:
+              - identifier: main
