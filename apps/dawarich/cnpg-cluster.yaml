@@ -7,7 +7,7 @@ spec:
   instances: 1
   enablePDB: false
   # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgis
-  imageName: ghcr.io/cloudnative-pg/postgis:15-3.3-21
+  imageName: ghcr.io/cloudnative-pg/postgis:15.19-3.6.4-system-trixie
   storage:
     size: 15Gi
     storageClass: org.democratic-csi.nvmeof
