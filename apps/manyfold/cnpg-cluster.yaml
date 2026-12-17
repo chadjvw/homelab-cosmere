@@ -6,7 +6,7 @@ metadata:
 spec:
   instances: 1
   enablePDB: false
-  imageName: ghcr.io/cloudnative-pg/postgresql:17
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-system-trixie
   storage:
     size: 5Gi
     storageClass: org.democratic-csi.nvmeof
