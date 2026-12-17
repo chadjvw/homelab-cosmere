@@ -7,7 +7,7 @@ spec:
   instances: 1
   enablePDB: false
   # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/postgresql
-  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-system-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
   storage:
     size: 5Gi
     storageClass: org.democratic-csi.nvmeof
@@ -15,6 +15,7 @@ spec:
     retentionPolicy: "30d"
     barmanObjectStore:
       destinationPath: "s3://${BACKUP_S3_BUCKET}/readmeabook-database"
+      serverName: readmeabook-database-pg18
       endpointURL: "${BACKUP_S3_ENDPOINT}"
       s3Credentials:
         accessKeyId:
