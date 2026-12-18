@@ -25,6 +25,15 @@
   "pre-commit": {
     enabled: false,
   },
+  packageRules: [
+    {
+      // Here, after the extends, so the scope beats the "container" scope from semantic-commits.
+      description: "One PR per CloudNativePG cluster, so each database is upgraded on its own",
+      matchFileNames: ["apps/*/cnpg-cluster.yaml"],
+      additionalBranchPrefix: "{{parentDir}}-",
+      semanticCommitScope: "{{parentDir}}",
+    },
+  ],
   flux: {
     managerFilePatterns: ["/(apps|infra|observability|edge)/.+\\.yaml$/", "/repos/.+\\.yaml$/"],
   },
