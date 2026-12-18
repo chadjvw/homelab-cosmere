@@ -7,7 +7,7 @@ spec:
   instances: 1
   enablePDB: false
   # renovate: datasource=docker depName=ghcr.io/tensorchord/cloudnative-vectorchord
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.9-0.4.3
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16.15-1.1.1
   storage:
     size: 5Gi
     storageClass: org.democratic-csi.nvmeof
