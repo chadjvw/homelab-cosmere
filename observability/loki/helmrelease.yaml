@@ -49,6 +49,9 @@ spec:
       persistence:
         size: 20Gi
         storageClass: org.democratic-csi.nvmeof
+        # chart default is Delete, which drops the log volume on scale to 0 or uninstall
+        whenScaled: Retain
+        whenDeleted: Retain
     read:
       replicas: 0
     write:
