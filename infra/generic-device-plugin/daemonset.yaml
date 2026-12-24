@@ -23,7 +23,7 @@ spec:
       containers:
         - name: generic-device-plugin
           # renovate: datasource=docker depName=ghcr.io/squat/generic-device-plugin
-          image: ghcr.io/squat/generic-device-plugin:0.2.0
+          image: ghcr.io/squat/generic-device-plugin:0.3.0
           args:
             - --device
             - |
