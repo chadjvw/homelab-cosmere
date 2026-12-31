@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: volsync
+  namespace: monitoring
+spec:
+  groups:
+    - name: volsync
+      rules:
+        # 1 until a source's first sync completes, or once a scheduled one is a full interval late
+        - alert: VolSyncVolumeOutOfSync
+          expr: max by (obj_namespace, obj_name) (volsync_volume_out_of_sync{role="source"}) == 1
+          # outlasts a new source's first backup
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backup of {{ $labels.obj_namespace }}/{{ $labels.obj_name }} is behind"
+            description: >-
+              Check `kubectl -n {{ $labels.obj_namespace }} describe replicationsource {{ $labels.obj_name }}` and the volsync-src pod logs. If the source was deleted, restart the VolSync controller to drop its metric.
+        - alert: VolSyncMetricsMissing
+          expr: absent(volsync_volume_out_of_sync{role="source"})
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "VolSync backup metrics are missing"
+            description: >-
+              Late backups cannot be detected. Check the VolSync controller in volsync-system and its Prometheus target.

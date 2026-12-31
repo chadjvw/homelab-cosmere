@@ -22,3 +22,7 @@ spec:
         name: volsync
         namespace: flux-system
       interval: 12h
+  values:
+    metrics:
+      # the chart's ServiceMonitor sends no token, so with auth on every scrape gets a 401
+      disableAuth: true
