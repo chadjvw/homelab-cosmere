@@ -1,0 +1,40 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cnpg
+  namespace: monitoring
+spec:
+  groups:
+    - name: cnpg
+      rules:
+        # the latest archive attempt failed; an idle database keeps its last result
+        - alert: CNPGWALArchivingFailing
+          expr: cnpg_pg_stat_archiver_last_failed_time > cnpg_pg_stat_archiver_last_archived_time
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "WAL archiving is failing on {{ $labels.namespace }}/{{ $labels.pod }}"
+            description: >-
+              Check the postgres container logs with `kubectl -n {{ $labels.namespace }} logs {{ $labels.pod }} -c postgres`.
+        # backups are daily. The timestamp is 0 before the first success, and in clusters without backups
+        - alert: CNPGBackupFailing
+          expr: >-
+            cnpg_collector_last_failed_backup_timestamp > cnpg_collector_last_available_backup_timestamp or time() - (cnpg_collector_last_available_backup_timestamp > 0) > 26 * 3600
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Database backup of {{ $labels.namespace }}/{{ $labels.pod }} failed or is overdue"
+            description: >-
+              Check `kubectl -n {{ $labels.namespace }} get backups` and the error on the newest one.
+        - alert: CNPGMetricsMissing
+          expr: >-
+            absent(cnpg_pg_stat_archiver_last_failed_time) or absent(cnpg_collector_last_available_backup_timestamp)
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CloudNativePG metrics are missing"
+            description: >-
+              Failing database backups cannot be detected. Check the cnpg PodMonitor targets in Prometheus.
