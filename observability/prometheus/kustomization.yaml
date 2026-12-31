@@ -5,6 +5,7 @@ resources:
   - prometheusrule-volsync.yaml
   - helmrelease.yaml
   - scrapeconfig-opnsense.yaml
+  - prometheusrule-pg-dump.yaml
 components:
   - ../../components/kanidm-oidc
 configMapGenerator:

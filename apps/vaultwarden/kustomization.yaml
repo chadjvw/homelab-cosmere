@@ -9,3 +9,15 @@ resources:
   - volsync-restic-externalsecret.yaml
   - volsync-replicationsource.yaml
   - backend-tls-policy.yaml
+components:
+  - ../../components/pg-dump
+configMapGenerator:
+  - name: pg-dump-params
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        config.kubernetes.io/local-config: "true" # keeps the ConfigMap out of the output
+    literals:
+      - dumpSchedule=40 */6 * * *
+      - uploadSchedule=58 */6 * * *
+      - size=2Gi

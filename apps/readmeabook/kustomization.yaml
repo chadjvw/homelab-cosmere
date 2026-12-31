@@ -8,3 +8,15 @@ resources:
   - pvc.yaml
   - volsync-restic-externalsecret.yaml
   - volsync-replicationsource.yaml
+components:
+  - ../../components/pg-dump
+configMapGenerator:
+  - name: pg-dump-params
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        config.kubernetes.io/local-config: "true" # keeps the ConfigMap out of the output
+    literals:
+      - dumpSchedule=32 */6 * * *
+      - uploadSchedule=50 */6 * * *
+      - size=5Gi

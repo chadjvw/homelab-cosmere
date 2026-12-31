@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - pvc.yaml
+  - cronjob.yaml
+  - externalsecret.yaml
+  - replicationsource.yaml
+# The app's CNPG Cluster supplies the names and the image; the schedules and size come
+# from a ConfigMap named pg-dump-params declared by the consuming app (see README.md).
+# "cluster" in a placeholder is replaced by the Cluster name. Targets select by the
+# placeholder metadata.name.
+replacements:
+  # pg_dump has the server's major version, and Renovate only has to bump the Cluster
+  - source: {kind: Cluster, fieldPath: spec.imageName}
+    targets:
+      - select: {kind: CronJob, name: cluster-dump}
+        fieldPaths:
+          - spec.jobTemplate.spec.template.spec.containers.[name=pg-dump].image
+  - source: {kind: ConfigMap, name: pg-dump-params, fieldPath: data.dumpSchedule}
+    targets:
+      - select: {kind: CronJob, name: cluster-dump}
+        fieldPaths: [spec.schedule]
+  - source: {kind: ConfigMap, name: pg-dump-params, fieldPath: data.uploadSchedule}
+    targets:
+      - select: {kind: ReplicationSource, name: cluster-dump}
+        fieldPaths: [spec.trigger.schedule]
+  - source: {kind: ConfigMap, name: pg-dump-params, fieldPath: data.size}
+    targets:
+      - select: {kind: PersistentVolumeClaim, name: cluster-dump}
+        fieldPaths: [spec.resources.requests.storage]
+  - source: {kind: Cluster, fieldPath: metadata.name}
+    targets:
+      - select: {kind: ExternalSecret, name: cluster-dump-restic}
+        fieldPaths: [spec.target.template.data.RESTIC_REPOSITORY]
+        options: {delimiter: "/", index: 3}
+      - select: {kind: ExternalSecret, name: cluster-dump-restic}
+        fieldPaths: [spec.target.name, metadata.name]
+        options: {delimiter: "-", index: 0}
+      - select: {kind: ReplicationSource, name: cluster-dump}
+        fieldPaths: [spec.sourcePVC, spec.restic.repository, metadata.name]
+        options: {delimiter: "-", index: 0}
+      - select: {kind: CronJob, name: cluster-dump}
+        fieldPaths:
+          - spec.jobTemplate.spec.template.spec.containers.[name=pg-dump].env.*.valueFrom.secretKeyRef.name
+          - spec.jobTemplate.spec.template.spec.volumes.[name=dump].persistentVolumeClaim.claimName
+          - metadata.name
+        options: {delimiter: "-", index: 0}
+      - select: {kind: PersistentVolumeClaim, name: cluster-dump}
+        fieldPaths: [metadata.name]
+        options: {delimiter: "-", index: 0}

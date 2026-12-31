@@ -16,6 +16,7 @@ spec:
     - name: democratic-csi-nvmeof
     - name: cloudnative-pg
     - name: backup
+    - name: volsync
   postBuild:
     substituteFrom:
       - kind: Secret

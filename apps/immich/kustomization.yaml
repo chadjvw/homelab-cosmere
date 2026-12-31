@@ -5,3 +5,15 @@ resources:
   - cnpg-cluster.yaml
   - cnpg-scheduledbackup.yaml
   - pvc.yaml
+components:
+  - ../../components/pg-dump
+configMapGenerator:
+  - name: pg-dump-params
+    options:
+      disableNameSuffixHash: true
+      annotations:
+        config.kubernetes.io/local-config: "true" # keeps the ConfigMap out of the output
+    literals:
+      - dumpSchedule=16 */6 * * *
+      - uploadSchedule=34 */6 * * *
+      - size=10Gi

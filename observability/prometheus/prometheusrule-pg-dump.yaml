@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pg-dump
+  namespace: monitoring
+spec:
+  groups:
+    - name: pg-dump
+      rules:
+        # failed Jobs already raise KubeJobFailed; this catches dumps that stop happening
+        - alert: PgDumpStale
+          expr: >-
+            time() - (kube_cronjob_status_last_successful_time{namespace="default",cronjob=~".+-database-dump"} or kube_cronjob_created{namespace="default",cronjob=~".+-database-dump"}) > 13 * 3600
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No successful database dump from {{ $labels.cronjob }} in 13 hours"
+            description: >-
+              Check `kubectl -n default get jobs` and the pod logs of {{ $labels.cronjob }}. A full dump volume is one likely cause.

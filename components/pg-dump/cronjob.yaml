@@ -1,0 +1,103 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cluster-dump
+  namespace: default
+spec:
+  schedule: placeholder
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # shorter than the gap between a dump and its upload
+      activeDeadlineSeconds: 900
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: pg-dump
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            # the postgres user of the CNPG images
+            runAsUser: 26
+            runAsGroup: 26
+            fsGroup: 26
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: pg-dump
+              image: placeholder
+              # Flux postBuild substitutes dollar-brace expressions, so don't use braces here
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -eu
+                  umask 027
+                  cd /dump
+                  # left behind by a run that was killed
+                  rm -f .*.tmp
+                  name="$PGDATABASE-$(date -u +%Y%m%dT%H%M%SZ).dump"
+                  tmp=".$name.tmp"
+                  trap 'rm -f "$tmp"' EXIT
+                  pg_dump --format=custom --compress=0 --file="$tmp"
+                  pg_restore --list "$tmp" > /dev/null
+                  # --list only reads the table of contents; this reads all of the data
+                  pg_restore --file=/dev/null "$tmp"
+                  sync
+                  mv "$tmp" "$name"
+                  sync
+                  # keep the newest 3
+                  ls -1 -- *.dump | sort -r | tail -n +4 | while read -r old; do rm -- "$old"; done
+                  ls -l
+              env:
+                - name: PGHOST
+                  valueFrom:
+                    secretKeyRef:
+                      name: cluster-app
+                      key: host
+                - name: PGPORT
+                  valueFrom:
+                    secretKeyRef:
+                      name: cluster-app
+                      key: port
+                - name: PGDATABASE
+                  valueFrom:
+                    secretKeyRef:
+                      name: cluster-app
+                      key: dbname
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: cluster-app
+                      key: username
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: cluster-app
+                      key: password
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: dump
+                  mountPath: /dump
+          volumes:
+            - name: dump
+              persistentVolumeClaim:
+                claimName: cluster-dump
