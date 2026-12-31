@@ -15,7 +15,8 @@ spec:
     retentionPolicy: "30d"
     barmanObjectStore:
       destinationPath: "s3://${BACKUP_S3_BUCKET}/readmeabook-database"
-      serverName: readmeabook-database-pg18
+      # -sse starts a fresh archive: objects written without the SSE-C key can't be read with it
+      serverName: readmeabook-database-pg18-sse
       endpointURL: "${BACKUP_S3_ENDPOINT}"
       s3Credentials:
         accessKeyId:
@@ -27,6 +28,9 @@ spec:
         region:
           name: backup-s3-credentials
           key: REGION
+        sseCustomerKey:
+          name: backup-s3-credentials
+          key: SSE_CUSTOMER_KEY
       wal:
         compression: zstd
       data:
