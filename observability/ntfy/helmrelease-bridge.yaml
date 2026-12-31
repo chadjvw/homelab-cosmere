@@ -19,6 +19,9 @@ spec:
   values:
     controllers:
       main:
+        # config.toml is a subPath mount, which never picks up Secret updates
+        annotations:
+          reloader.stakater.com/auto: "true"
         containers:
           main:
             # xenrox/ntfy-alertmanager was requested, but registry.xenrox.net does not

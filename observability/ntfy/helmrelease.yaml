@@ -19,6 +19,8 @@ spec:
   values:
     controllers:
       main:
+        annotations:
+          reloader.stakater.com/auto: "true"
         pod:
           securityContext:
             runAsUser: 1000
@@ -36,6 +38,9 @@ spec:
             env:
               TZ: America/Denver
               NTFY_BASE_URL: https://ntfy.vanwyhe.xyz
+              # required for instant push on iOS: ntfy.sh relays a poll request to
+              # the app (https://docs.ntfy.sh/config/#ios-instant-notifications)
+              NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
               NTFY_BEHIND_PROXY: "true"
               NTFY_LISTEN_HTTP: ":8080"
               NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
