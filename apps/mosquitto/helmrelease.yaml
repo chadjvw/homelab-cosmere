@@ -43,7 +43,7 @@ spec:
         initContainers:
           init-auth:
             image:
-              repository: docker.io/library/eclipse-mosquitto
+              repository: public.ecr.aws/docker/library/eclipse-mosquitto
               tag: "2.1.4-alpine"
             command: ["sh", "/config/init.sh"]
             securityContext: &securityContext
@@ -54,7 +54,7 @@ spec:
         containers:
           main:
             image:
-              repository: docker.io/library/eclipse-mosquitto
+              repository: public.ecr.aws/docker/library/eclipse-mosquitto
               tag: "2.1.4-alpine"
             env:
               TZ: America/Denver
