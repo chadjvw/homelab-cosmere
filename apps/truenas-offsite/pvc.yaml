@@ -1,0 +1,28 @@
+# The newest Proxmox backup of the TrueNAS VM, written by a weekly Proxmox job
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: truenas-offsite
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadOnlyMany
+  nfs:
+    server: truenas.vanwyhe.xyz
+    path: /mnt/mongo/data/backups/proxmox/offsite
+    readOnly: true
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: truenas-offsite
+  namespace: default
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: 100Gi
+  storageClassName: ""
+  volumeName: truenas-offsite
