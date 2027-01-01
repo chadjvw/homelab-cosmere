@@ -30,12 +30,23 @@ spec:
             - receiver: "null"
               matchers:
                 - alertname = "Watchdog"
+            # one push each: no resolved message, and grouped by name so one
+            # does not resend another
+            - receiver: ntfy-once
+              group_by: [alertname]
+              repeat_interval: 100h
+              matchers:
+                - severity = "fun"
         receivers:
           - name: "null"
           - name: ntfy
             webhook_configs:
               - url: http://ntfy-alertmanager.monitoring.svc.cluster.local:8080/v1/webhooks/alerts
                 send_resolved: true
+          - name: ntfy-once
+            webhook_configs:
+              - url: http://ntfy-alertmanager.monitoring.svc.cluster.local:8080/v1/webhooks/alerts
+                send_resolved: false
       alertmanagerSpec:
         storage:
           volumeClaimTemplate:
@@ -85,7 +96,8 @@ spec:
       prometheusSpec:
         enableAdminAPI: true
         retention: 90d
-        retentionSize: 8GB
+        # about 0.9GB a day, so 90d needs about 85GB
+        retentionSize: 100GB
         maximumStartupDurationSeconds: 300
         ruleSelectorNilUsesHelmValues: false
         serviceMonitorSelectorNilUsesHelmValues: false
@@ -99,7 +111,7 @@ spec:
                 - ReadWriteOnce
               resources:
                 requests:
-                  storage: 10Gi
+                  storage: 120Gi
               storageClassName: org.democratic-csi.nvmeof
     prometheus-node-exporter:
       extraArgs:

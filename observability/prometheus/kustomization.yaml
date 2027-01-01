@@ -4,6 +4,9 @@ resources:
   - namespace.yaml
   - prometheusrule-cnpg.yaml
   - prometheusrule-volsync.yaml
+  - prometheusrule-security.yaml
+  - prometheusrule-availability.yaml
+  - prometheusrule-fun.yaml
   - podmonitor-cnpg.yaml
   - helmrelease.yaml
   - scrapeconfig-opnsense.yaml

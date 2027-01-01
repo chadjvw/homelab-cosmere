@@ -7,11 +7,17 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/instance: dawarich
-      app.kubernetes.io/controller: main
+      app.kubernetes.io/service: dawarich-main
   endpoints:
     - port: http
       path: /metrics
       interval: 30s
+      # Rails rejects the pod IP as a Host and redirects plain HTTP, so scrape
+      # through the gateway
+      scheme: https
+      relabelings:
+        - targetLabel: __address__
+          replacement: timeline.vanwyhe.xyz:443
       basicAuth:
         username:
           name: dawarich-secrets

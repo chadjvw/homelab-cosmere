@@ -1,0 +1,44 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fun
+  namespace: monitoring
+spec:
+  groups:
+    - name: fun
+      rules:
+        # severity fun is routed to a receiver that sends once, with no resolved message.
+        # Sundays at 17:00 UTC
+        - alert: WeeklyBlocked
+          expr: >-
+            round(sum(increase(bouncer_requests_total{action="ban"}[7d]))) and on() (day_of_week() == 0 and hour() == 17 and minute() < 10)
+          keep_firing_for: 10m
+          labels:
+            severity: fun
+          annotations:
+            summary: "Blocked this week: {{ $value }}"
+            description: >-
+              The web firewall turned away {{ $value }} requests in the last 7 days.
+        # every 100 days since kube-system was created, at 17:00 UTC
+        - alert: ClusterBirthday
+          expr: >-
+            floor((time() - min(kube_namespace_created{namespace="kube-system"})) / 86400) and on() (floor((time() - min(kube_namespace_created{namespace="kube-system"})) / 86400) % 100 == 0) and on() (hour() == 17 and minute() < 10)
+          keep_firing_for: 10m
+          labels:
+            severity: fun
+          annotations:
+            summary: "The cluster is {{ $value }} days old"
+            description: >-
+              Happy {{ $value }} days.
+        # the count comes from the Home Assistant Immich sensor. The 30 day maximum stops a
+        # deletion or a Home Assistant restart from announcing a milestone again
+        - alert: PhotoMilestone
+          expr: >-
+            floor(max(homeassistant_sensor_unit_photos{entity="sensor.immich_photos_count"}) / 10000) * 10000 > floor(max(max_over_time(homeassistant_sensor_unit_photos{entity="sensor.immich_photos_count"}[30d] offset 1h)) / 10000) * 10000
+          keep_firing_for: 1h
+          labels:
+            severity: fun
+          annotations:
+            summary: "Immich passed {{ $value }} photos"
+            description: >-
+              The photo library just passed {{ $value }}.

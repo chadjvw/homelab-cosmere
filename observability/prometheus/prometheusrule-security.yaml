@@ -1,0 +1,69 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: security
+  namespace: monitoring
+spec:
+  groups:
+    - name: security
+      rules:
+        - alert: CertExpiring
+          expr: >-
+            probe_ssl_earliest_cert_expiry - time() < 21 * 86400
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate for {{ $labels.instance }} expires soon"
+            description: >-
+              Less than 21 days left, so renewal is not working. Check `kubectl get certificates -A`.
+        - alert: WAFFailing
+          expr: >-
+            sum(increase(bouncer_requests_total{action="error"}[15m])) > 20
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "The web firewall is failing requests"
+            description: >-
+              The CrowdSec bouncer could not check {{ $value | printf "%.0f" }} requests in 15 minutes. Check the envoy-proxy-bouncer and crowdsec-appsec pods in security.
+        - alert: CrowdSecBlind
+          expr: >-
+            sum(rate(cs_parser_hits_total{source=~"/var/log/containers/envoy-.*"}[30m])) == 0 or absent(cs_parser_hits_total{source=~"/var/log/containers/envoy-.*"})
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "CrowdSec is not reading web logs"
+            description: >-
+              No gateway log lines parsed for 30 minutes, so attacks go unnoticed. Check the crowdsec-agent pods in security.
+        - alert: CrowdSecBanListStale
+          expr: >-
+            bouncer_lapi_stream_connected == 0 or time() - bouncer_lapi_last_sync_timestamp_seconds > 300
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The web firewall ban list is out of date"
+            description: >-
+              {{ $labels.pod }} is not getting new bans from CrowdSec. Check the crowdsec-lapi pod in security.
+        - alert: SecretSyncFailing
+          expr: >-
+            max by (exported_namespace, name) (externalsecret_status_condition{condition="Ready",status="False"}) == 1 or max by (name) (clustersecretstore_status_condition{condition="Ready",status="False"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Secrets are not syncing: {{ $labels.name }}"
+            description: >-
+              The app keeps its old secret until this is fixed. Check `kubectl get externalsecrets,clustersecretstores -A`.
+        - alert: FirewallCrowdSecSilent
+          expr: >-
+            time() - max by (exported_machine) (cs_machines_last_heartbeat_timestamp{exported_machine="opnsense"}) > 900 or absent(cs_machines_last_heartbeat_timestamp{exported_machine="opnsense"})
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The firewall stopped talking to CrowdSec"
+            description: >-
+              No heartbeat from OPNsense for over 15 minutes. Check Services > CrowdSec on the firewall.

@@ -22,3 +22,6 @@ spec:
         name: controlplaneio-fluxcd
         namespace: flux-system
       interval: 12h
+  values:
+    serviceMonitor:
+      create: true

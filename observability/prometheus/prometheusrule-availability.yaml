@@ -1,0 +1,59 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: availability
+  namespace: monitoring
+spec:
+  groups:
+    - name: availability
+      rules:
+        # Plex is scaled to 0 on purpose
+        - alert: EndpointDown
+          expr: >-
+            probe_success{job="blackbox-https",instance!~"https://plex[.].*"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.instance }} is down"
+            description: >-
+              The web check has failed for 5 minutes.
+        - alert: ProxmoxGuestDown
+          expr: >-
+            (pve_up{id=~"(qemu|lxc)/.*"} == 0 and on(id) pve_onboot_status == 1) * on(id) group_left(name) pve_guest_info
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "VM {{ $labels.name }} is down"
+            description: >-
+              {{ $labels.id }} should be running, as it starts on boot. Check it in Proxmox.
+        - alert: ProxmoxStorageFull
+          expr: >-
+            pve_disk_usage_bytes{id=~"storage/.*"} / pve_disk_size_bytes{id=~"storage/.*"} > 0.85
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Proxmox storage is nearly full"
+            description: >-
+              {{ $labels.id }} is {{ $value | humanizePercentage }} full.
+        - alert: OOMKilled
+          expr: >-
+            increase(kube_pod_container_status_restarts_total[10m]) > 0 and on(namespace,pod,container) kube_pod_container_status_last_terminated_reason{reason="OOMKilled"} == 1
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} ran out of memory"
+            description: >-
+              The {{ $labels.container }} container was killed and restarted. Check its memory limit.
+        - alert: FluxNotReady
+          expr: >-
+            max by (kind, exported_namespace, name) (flux_resource_info{ready="False",suspended!="True"}) == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Flux cannot apply {{ $labels.kind }} {{ $labels.name }}"
+            description: >-
+              Check `kubectl -n {{ $labels.exported_namespace }} describe {{ $labels.kind }} {{ $labels.name }}`.
