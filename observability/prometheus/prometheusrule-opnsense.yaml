@@ -96,7 +96,7 @@ spec:
             summary: "Firewall is running hot: {{ $value }}C"
             description: >-
               It normally runs around 40C. Check its airflow, fan and the room temperature.
-        # a single burst on the WAN, as seen at lease renewal, ends too soon to fire
+        # short bursts of transmit errors happen on the WAN; they end too soon to fire
         - alert: FirewallInterfaceErrors
           expr: >-
             rate(node_network_receive_errs_total{instance="opnsense",device=~"em0|ix0|ix1|vlan0.201|vlan01.30|vlan01.50"}[5m]) + rate(node_network_transmit_errs_total{instance="opnsense",device=~"em0|ix0|ix1|vlan0.201|vlan01.30|vlan01.50"}[5m]) + rate(node_network_receive_drop_total{instance="opnsense",device=~"em0|ix0|ix1|vlan0.201|vlan01.30|vlan01.50"}[5m]) + rate(node_network_transmit_drop_total{instance="opnsense",device=~"em0|ix0|ix1|vlan0.201|vlan01.30|vlan01.50"}[5m]) > 1
