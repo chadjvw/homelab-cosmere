@@ -1,0 +1,75 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: bookbridge
+  namespace: flux-system
+spec:
+  interval: 1h
+  targetNamespace: default
+  releaseName: bookbridge
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+      interval: 12h
+  values:
+    controllers:
+      main:
+        pod:
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+        containers:
+          main:
+            # renovate: datasource=docker depName=ghcr.io/cporcellijr/bookbridge
+            image:
+              repository: ghcr.io/cporcellijr/bookbridge
+              tag: 7.18.0
+            # app settings and tokens only seed the database on first boot;
+            # after that the web UI is authoritative and changes here do nothing
+            env:
+              TZ: America/Denver
+              ABS_SERVER: http://audiobookshelf.default.svc.cluster.local
+              # blank: do not create a "Synced with KOReader" collection
+              ABS_COLLECTION_NAME: ""
+              HARDCOVER_ENABLED: "true"
+              # link audiobooks as they are started, so they reach Hardcover
+              AUDIO_AUTOLINK_ENABLED: "true"
+            envFrom:
+              - secretRef:
+                  name: bookbridge
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              runAsNonRoot: true
+              runAsUser: 1000
+              runAsGroup: 1000
+    persistence:
+      data:
+        existingClaim: bookbridge-data
+        globalMounts:
+          - path: /data
+    service:
+      main:
+        controller: main
+        ports:
+          http:
+            port: 5757
+    route:
+      main:
+        hostnames:
+          - bookbridge.int.vanwyhe.xyz
+          - bookbridge.i.vw4.lol
+          - bookbridge.int.vw4.lol
+        parentRefs:
+          - group: gateway.networking.k8s.io
+            kind: Gateway
+            name: internal
+            namespace: kube-system
+            sectionName: https
