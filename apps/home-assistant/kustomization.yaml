@@ -6,6 +6,7 @@ resources:
   - cnpg-cluster.yaml
   - cnpg-scheduledbackup.yaml
   - externalsecret.yaml
+  - metrics-externalsecret.yaml
   - volsync-restic-externalsecret.yaml
   - volsync-replicationsource.yaml
   - httproutefilter.yaml

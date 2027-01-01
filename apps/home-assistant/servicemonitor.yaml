@@ -12,6 +12,11 @@ spec:
     - port: http
       path: /api/prometheus
       interval: 30s
+      authorization:
+        type: Bearer
+        credentials:
+          name: home-assistant-prometheus
+          key: token
       # keep people's locations out of Prometheus
       metricRelabelings:
         - sourceLabels: [entity]
