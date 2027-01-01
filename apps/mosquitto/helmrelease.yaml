@@ -1,0 +1,114 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: mosquitto
+  namespace: flux-system
+spec:
+  interval: 1h
+  targetNamespace: default
+  releaseName: mosquitto
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+      interval: 12h
+  values:
+    controllers:
+      main:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          # The kiosk is on VLAN 10. With externalTrafficPolicy Local, a broker on a VLAN 10 node
+          # would reply to it directly, bypassing OPNsense, which breaks the firewall state.
+          affinity:
+            nodeAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution:
+                nodeSelectorTerms:
+                  - matchExpressions:
+                      - key: lan
+                        operator: NotIn
+                        values: ["10"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1883
+            runAsGroup: 1883
+            fsGroup: 1883
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+        initContainers:
+          init-auth:
+            image:
+              repository: public.ecr.aws/docker/library/eclipse-mosquitto
+              tag: "2.1.4-alpine"
+            command: ["sh", "/config/init.sh"]
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+        containers:
+          main:
+            image:
+              repository: public.ecr.aws/docker/library/eclipse-mosquitto
+              tag: "2.1.4-alpine"
+            env:
+              TZ: America/Denver
+            securityContext: *securityContext
+    persistence:
+      data:
+        existingClaim: mosquitto-data-nvmeof
+        advancedMounts:
+          main:
+            main:
+              - path: /mosquitto/data
+      config:
+        type: configMap
+        name: mosquitto-config
+        advancedMounts:
+          main:
+            init-auth:
+              - path: /config
+            main:
+              - path: /mosquitto/config/mosquitto.conf
+                subPath: mosquitto.conf
+      users:
+        type: secret
+        name: mosquitto-users
+        advancedMounts:
+          main:
+            init-auth:
+              - path: /secrets
+      # mosquitto_passwd needs a temporary file
+      tmp:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Mi
+        advancedMounts:
+          main:
+            init-auth:
+              - path: /tmp
+      runtime:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Mi
+        advancedMounts:
+          main:
+            init-auth:
+              - path: /runtime
+            main:
+              - path: /runtime
+    service:
+      main:
+        controller: main
+        type: LoadBalancer
+        externalTrafficPolicy: Local
+        annotations:
+          lbipam.cilium.io/ips: "10.0.40.36"
+        ports:
+          mqtt:
+            port: 1883
