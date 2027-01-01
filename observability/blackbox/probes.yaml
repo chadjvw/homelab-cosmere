@@ -22,3 +22,54 @@ spec:
         - https://prom.int.vanwyhe.xyz
       labels:
         job: blackbox-https
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: firewall-dns-internal
+  namespace: monitoring
+spec:
+  module: dns_internal
+  prober:
+    url: blackbox-prometheus-blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - 10.0.10.1:53
+      labels:
+        job: blackbox-dns
+        lookup: internal
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: firewall-dns-external
+  namespace: monitoring
+spec:
+  module: dns_external
+  prober:
+    url: blackbox-prometheus-blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - 10.0.10.1:53
+      labels:
+        job: blackbox-dns
+        lookup: outside
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: internet
+  namespace: monitoring
+spec:
+  module: tcp_connect
+  prober:
+    url: blackbox-prometheus-blackbox-exporter.monitoring.svc.cluster.local:9115
+  targets:
+    staticConfig:
+      static:
+        - 1.1.1.1:443
+        - 8.8.8.8:443
+      labels:
+        job: blackbox-internet

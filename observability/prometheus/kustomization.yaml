@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - prometheusrule-cnpg.yaml
+  - prometheusrule-opnsense.yaml
   - prometheusrule-volsync.yaml
   - podmonitor-cnpg.yaml
   - helmrelease.yaml

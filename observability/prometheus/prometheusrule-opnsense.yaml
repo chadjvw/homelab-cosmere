@@ -1,0 +1,131 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: opnsense
+  namespace: monitoring
+spec:
+  groups:
+    - name: opnsense
+      rules:
+        - alert: FirewallDNSFailing
+          expr: probe_success{job="blackbox-dns"} == 0
+          for: 3m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Firewall DNS cannot answer {{ $labels.lookup }} names"
+            description: >-
+              Lookups against the firewall are failing. Check that Unbound is running on OPNsense.
+        # a full outage stops the push from leaving the house; expect it once the link is back
+        - alert: FirewallInternetDown
+          expr: max(probe_success{job="blackbox-internet"}) == 0
+          for: 3m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Internet is down"
+            description: >-
+              Neither 1.1.1.1 nor 8.8.8.8 accepts a connection. Check the WAN interface on OPNsense and the modem.
+        # a lost packet shows up as a connect that takes a second or more; normal is under 30ms.
+        # min() means both targets have to be bad
+        - alert: FirewallInternetDegraded
+          expr: >-
+            min(1 - avg_over_time((probe_success{job="blackbox-internet"} * (probe_duration_seconds{job="blackbox-internet"} < bool 0.25))[15m:30s])) > 0.1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Internet connection is slow or dropping"
+            description: >-
+              {{ $value | humanizePercentage }} of test connections failed or took over 250ms in the last 15 minutes. Check for a saturated link first, then the modem.
+        - alert: FirewallRebooted
+          expr: time() - node_boot_time_seconds{instance="opnsense"} < 900
+          labels:
+            severity: warning
+          annotations:
+            summary: "Firewall rebooted"
+            description: >-
+              OPNsense started less than 15 minutes ago. If you did not update or restart it, check its system log and power.
+        - alert: FirewallDiskAlmostFull
+          expr: >-
+            node_filesystem_avail_bytes{instance="opnsense",mountpoint=~"/|/var/log|/tmp|/boot/efi"} / node_filesystem_size_bytes < 0.1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Firewall disk {{ $labels.mountpoint }} is almost full"
+            description: >-
+              Less than 10% is free. Check log sizes under System, Settings, Logging.
+        # the nullfs mounts for Unbound are read-only by design
+        - alert: FirewallFilesystemReadOnly
+          expr: node_filesystem_readonly{instance="opnsense",fstype!="nullfs"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Firewall filesystem {{ $labels.mountpoint }} is read-only"
+            description: >-
+              The disk may be failing. Back up the OPNsense config and check the disk.
+        # free, inactive and laundry pages can be reused; wired holds the ZFS cache and counts as used
+        - alert: FirewallMemoryPressure
+          expr: >-
+            (node_memory_free_bytes{instance="opnsense"} + node_memory_inactive_bytes + node_memory_laundry_bytes) / node_memory_size_bytes < 0.1 or node_memory_swap_used_bytes{instance="opnsense"} / node_memory_swap_size_bytes > 0.05
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Firewall is running out of memory"
+            description: >-
+              Less than 10% of memory is available, or swap is in use. Look for the largest process on OPNsense.
+        - alert: FirewallCPUHigh
+          expr: 1 - avg(rate(node_cpu_seconds_total{instance="opnsense",mode="idle"}[5m])) > 0.85
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Firewall CPU has been busy for 30 minutes"
+            description: >-
+              Usage is {{ $value | humanizePercentage }}. Check System, Diagnostics, Activity on OPNsense.
+        # the week before this was added ran 36-55C
+        - alert: FirewallHot
+          expr: max(node_cpu_temperature_celsius{instance="opnsense"}) > 75
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Firewall is running hot: {{ $value }}C"
+            description: >-
+              It normally runs around 40C. Check its airflow, fan and the room temperature.
+        # a single burst on the WAN, as seen at lease renewal, ends too soon to fire
+        - alert: FirewallInterfaceErrors
+          expr: >-
+            rate(node_network_receive_errs_total{instance="opnsense",device=~"em0|ix0|ix1|vlan0.201|vlan01.30|vlan01.50"}[5m]) + rate(node_network_transmit_errs_total{instance="opnsense",device=~"em0|ix0|ix1|vlan0.201|vlan01.30|vlan01.50"}[5m]) + rate(node_network_receive_drop_total{instance="opnsense",device=~"em0|ix0|ix1|vlan0.201|vlan01.30|vlan01.50"}[5m]) + rate(node_network_transmit_drop_total{instance="opnsense",device=~"em0|ix0|ix1|vlan0.201|vlan01.30|vlan01.50"}[5m]) > 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Firewall interface {{ $labels.device }} is losing packets"
+            description: >-
+              Errors or drops for 15 minutes. Check the cable, SFP or switch port on that interface.
+        # compares with Prometheus's node, which itself syncs from the firewall: catches jumps
+        # and a stalled chrony, not both drifting together
+        - alert: FirewallClockSkew
+          expr: abs(node_time_seconds{instance="opnsense"} - timestamp(node_time_seconds{instance="opnsense"})) > 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Firewall and cluster clocks disagree"
+            description: >-
+              They are more than a second apart. Check chrony on OPNsense; the cluster takes its time from it.
+        # TargetDown covers a failing scrape, but not a target that disappears altogether
+        - alert: FirewallMetricsMissing
+          expr: >-
+            absent(up{instance="opnsense"}) or absent(probe_success{job="blackbox-dns"}) or absent(probe_success{job="blackbox-internet"})
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Firewall monitoring data is missing"
+            description: >-
+              Firewall alerts cannot fire. Check the opnsense ScrapeConfig and the blackbox exporter.
