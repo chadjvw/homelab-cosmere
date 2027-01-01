@@ -1,0 +1,25 @@
+apiVersion: volsync.backube/v1alpha1
+kind: ReplicationSource
+metadata:
+  name: truenas-offsite
+  namespace: default
+spec:
+  sourcePVC: truenas-offsite
+  trigger:
+    # Sundays, three hours after the Proxmox job (12:00 UTC)
+    schedule: "0 15 * * 0"
+  restic:
+    repository: truenas-offsite-volsync-restic
+    copyMethod: Direct
+    # under 7, so every weekly run prunes
+    pruneIntervalDays: 6
+    retain:
+      last: "2"
+    cacheCapacity: 1Gi
+    cacheStorageClassName: org.democratic-csi.nvmeof
+    # the cache would otherwise copy the source's ReadOnlyMany
+    cacheAccessModes:
+      - ReadWriteOnce
+    moverSecurityContext:
+      runAsUser: 0
+      runAsGroup: 0
