@@ -27,29 +27,35 @@ data:
     user home-assistant
     topic readwrite #
 
-    # TouchKio v1.6.0. Its node id is rpi_<last 6 of the Pi serial>; once the Pi exists,
-    # replace the first + after touchkio/ and the second one after homeassistant/<type>/ with it.
+    # The Pi's two publishers share this login.
+    # TouchKio v1.6.0 names its node rpi_<last 6 of the board serial> and report.py uses the
+    # hostname, family_hub. New Pi hardware needs its new node id here.
     user kiosk
-    # discovery
-    topic write homeassistant/button/+/+/config
-    topic write homeassistant/image/+/+/config
-    topic write homeassistant/light/+/+/config
-    topic write homeassistant/number/+/+/config
-    topic write homeassistant/select/+/+/config
-    topic write homeassistant/sensor/+/+/config
-    topic write homeassistant/switch/+/+/config
-    topic write homeassistant/text/+/+/config
-    topic write homeassistant/update/+/+/config
-    # state
-    topic write touchkio/+/+/state
-    topic write touchkio/+/+/attributes
-    topic write touchkio/+/app/version/state
-    topic write touchkio/+/display/+/state
-    # commands, receive only
-    topic read touchkio/+/+/set
-    topic read touchkio/+/+/execute
-    topic read touchkio/+/display/+/set
-    topic read touchkio/+/app/install
+    # TouchKio discovery
+    topic write homeassistant/button/rpi_95B8C1/+/config
+    topic write homeassistant/image/rpi_95B8C1/+/config
+    topic write homeassistant/light/rpi_95B8C1/+/config
+    topic write homeassistant/number/rpi_95B8C1/+/config
+    topic write homeassistant/select/rpi_95B8C1/+/config
+    topic write homeassistant/sensor/rpi_95B8C1/+/config
+    topic write homeassistant/switch/rpi_95B8C1/+/config
+    topic write homeassistant/text/rpi_95B8C1/+/config
+    topic write homeassistant/update/rpi_95B8C1/+/config
+    # TouchKio state
+    topic write touchkio/rpi_95B8C1/+/state
+    topic write touchkio/rpi_95B8C1/+/attributes
+    topic write touchkio/rpi_95B8C1/app/version/state
+    topic write touchkio/rpi_95B8C1/display/+/state
+    # TouchKio commands, receive only
+    topic read touchkio/rpi_95B8C1/+/set
+    topic read touchkio/rpi_95B8C1/+/execute
+    topic read touchkio/rpi_95B8C1/display/+/set
+    topic read touchkio/rpi_95B8C1/app/install
+    # report.py, publishes only
+    topic write homeassistant/sensor/family_hub/+/config
+    topic write touchkio/family_hub/+/state
+    topic write touchkio/family_hub/+/attributes
+
   init.sh: |
     set -eu
     umask 077
