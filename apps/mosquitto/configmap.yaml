@@ -55,7 +55,6 @@ data:
     topic write homeassistant/sensor/family_hub/+/config
     topic write touchkio/family_hub/+/state
     topic write touchkio/family_hub/+/attributes
-
   init.sh: |
     set -eu
     umask 077
